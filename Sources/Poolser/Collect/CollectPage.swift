@@ -122,7 +122,7 @@ enum CollectPage {
     static let styles = """
         :root { color-scheme: light dark; --bg: #f5f7f3; --card: #fff; --line: #dce7e3; --hair: #e8efeb;
                 --text: #153d47; --muted: #536d76; --strong: #153d47; --on-strong: #fff;
-                --jade: #187c67; --blue: #3979b7; --ok: #187c67; --ok-bg: #e9f5f0;
+                --jade: #187a66; --blue: #3979b7; --ok: #187a66; --ok-bg: #e9f5f0;
                 --bad: #a64f53; --bad-bg: #faeeee; --focus: #3979b7;
                 --wave-start: #278d78; --wave-middle: #42b69c; --wave-end: #3979b7; }
         @media (prefers-color-scheme: dark) {

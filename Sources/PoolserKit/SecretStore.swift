@@ -1,9 +1,15 @@
 import Foundation
 import Security
 
+enum SecretRead: Equatable {
+    case value(String)
+    case missing
+    case unavailable(OSStatus)
+}
+
 /// Storage for credentials that must not land in the preferences plist.
 protocol SecretStore {
-    func string(forAccount account: String) -> String?
+    func read(forAccount account: String) -> SecretRead
     /// Stores `value`, or removes the item when `value` is empty. Returns false if the write failed.
     @discardableResult
     func set(_ value: String, forAccount account: String) -> Bool
@@ -25,14 +31,18 @@ struct KeychainStore: SecretStore {
         #endif
     }
 
-    func string(forAccount account: String) -> String? {
+    func read(forAccount account: String) -> SecretRead {
         var query = baseQuery(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-              let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return .missing }
+        guard status == errSecSuccess else { return .unavailable(status) }
+        guard let data = result as? Data, let value = String(data: data, encoding: .utf8) else {
+            return .unavailable(errSecDecode)
+        }
+        return .value(value)
     }
 
     @discardableResult

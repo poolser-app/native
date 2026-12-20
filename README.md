@@ -27,7 +27,7 @@ The iPhone and iPad app is being prepared for its first App Store release. It sh
 - A summary card with unclaimed fees, total value, today's fees and all-time fees
 - Save multiple named wallets, swipe between them, or see their combined value and fees on the All Wallets page; hide positions you do not want counted
 - A daily fee chart for the last 7, 14 or 30 days. For v3 positions it is read from on-chain history, so it is full from the first launch; v4 positions are recorded from each refresh
-- Claimed fees, the share of value earned back in fees ("pool level") and APR since you opened each position
+- Claimed fees, the share of value earned back in fees ("pool level") and APR since you opened a v3 position. iPhone and iPad track this history by default. On Mac, enable it under *Settings → Track Claimed Fees*
 
 ### Position cards
 
@@ -59,7 +59,6 @@ All networks go through Infura endpoints derived from one API key. Networks your
 
 - **Widgets:** small and medium portfolio widgets on Mac, iPhone and iPad; choose all wallets or one wallet for each widget
 - **Range change notifications:** a macOS notification when a position moves in or out of range (*Settings → Range Change Notifications*, off by default)
-- **Claimed fee history:** scans on-chain `Collect` events for each v3 position (*Settings → Track Claimed Fees*, off by default). It makes many `eth_getLogs` requests and can be request-heavy on fast-block chains like Base or Arbitrum; results are cached and only new blocks are scanned afterwards
 - **Flash on value change:** the menu bar title blinks with 🔼 or 🔽 when unclaimed fees change after a refresh
 - **Launch at Login**
 - **Logs:** every RPC request, response, retry and error, from the popover footer
@@ -69,6 +68,7 @@ All networks go through Infura endpoints derived from one API key. Networks your
 - Per-position contract reads batched with Multicall3; token prices cached briefly and shared between requests
 - A credit-based request limiter that backs off automatically after HTTP 429s
 - Incremental v4 ownership discovery from `Transfer` logs: the first scan is chunked and resumable, later refreshes only scan new blocks
+- Claimed fee history reads v3 `Collect` logs. The initial scan may use many `eth_getLogs` requests, especially on Base or Arbitrum. After the history is cached, refreshes scan only new blocks
 - Native SwiftUI, no dependencies, no web views (the collect page opens in your own browser)
 
 ## Screenshots

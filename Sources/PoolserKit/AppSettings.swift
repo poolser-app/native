@@ -48,6 +48,11 @@ public final class AppSettings: ObservableObject {
         public static let v4LogChunkSize = 10_000
         public static let v4LogMaxConcurrentRequests = 3
         public static let v4BootstrapMaxChunksPerRefresh = 120
+        #if os(iOS)
+        static let trackClaimedFees = true
+        #else
+        static let trackClaimedFees = false
+        #endif
         /// Infura rejects eth_getLogs spanning more than 10,000 blocks
         /// ("range 11999 exceeds limit of 10000"), so larger chunks can never succeed.
         public static let v4LogChunkSizeRange = 1_000...10_000
@@ -238,7 +243,7 @@ public final class AppSettings: ObservableObject {
         v4BootstrapMaxChunksPerRefresh = Self.clamp(bootstrapRaw, min: 5, max: 200)
 
         flashOnValueChange = ud.object(forKey: "flashOnValueChange") as? Bool ?? true
-        trackClaimedFees = ud.object(forKey: "trackClaimedFees") as? Bool ?? false
+        trackClaimedFees = ud.object(forKey: "trackClaimedFees") as? Bool ?? Defaults.trackClaimedFees
         notifyOnRangeChange = ud.object(forKey: "notifyOnRangeChange") as? Bool ?? false
         positionListOptions = PositionListOptions(defaults: ud)
 

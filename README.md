@@ -6,9 +6,9 @@ Your Uniswap v3 and v4 positions in the macOS menu bar and on iPhone and iPad.
 
 Poolser shows your total value and unclaimed fees at a glance and flags ranges that need attention. On Mac, it also lets you collect fees with your browser wallet. It reads everything straight from the chain through your own Infura key: no account, no indexer, no tracking.
 
-[Download on the Mac App Store](https://apps.apple.com/app/poolser/id6762252798)
+[Download Poolser for Mac, iPhone and iPad on the App Store](https://apps.apple.com/app/poolser/id6762252798).
 
-The iPhone and iPad app is being prepared for its first App Store release. It shows your portfolio and widgets; fee collection is available on Mac.
+On iPhone and iPad, monitor your portfolio in the app and with Home Screen widgets. Fee collection is available on Mac.
 
 <img src="docs/screenshots/appstore/1-menu-bar.jpg" width="720" alt="Poolser in the macOS menu bar with its positions open">
 
@@ -77,7 +77,7 @@ All networks go through Infura endpoints derived from one API key. Networks your
 
 <img src="docs/screenshots/ios/iphone/1-all-wallets.png" width="250" alt="All Wallets overview on iPhone"> <img src="docs/screenshots/ios/iphone/2-position-cards.png" width="250" alt="Position cards on iPhone"> <img src="docs/screenshots/ios/iphone/3-range-attention-dark.png" width="250" alt="Out-of-range position on iPhone in dark mode">
 
-The [App Store preparation](docs/app-store.md) also includes native 13-inch iPad captures. These are simulator screenshots with fictional wallet data.
+The [App Store listing guide](docs/app-store.md) also includes native 13-inch iPad captures. These are simulator screenshots with fictional wallet data.
 
 ### Mac
 

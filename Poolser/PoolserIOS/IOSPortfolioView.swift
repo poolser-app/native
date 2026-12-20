@@ -13,16 +13,17 @@ struct IOSPortfolioView: View {
     @State private var showingSettings = false
 
     private var palette: GraphitePalette { .current(colorScheme) }
-    private var isConfigured: Bool {
+    private var showsPortfolio: Bool {
         WalletAddress.normalize(settings.walletAddress) != nil
-            && !settings.infuraAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && !settings.enabledChainIDs.isEmpty
+            && (settings.infuraKeyReadMessage != nil
+                || !settings.infuraAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
     var body: some View {
         NavigationStack {
             Group {
-                if isConfigured {
+                if showsPortfolio {
                     portfolio
                 } else {
                     IOSConnectionView()
@@ -32,7 +33,7 @@ struct IOSPortfolioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    if isConfigured && settings.wallets.count > 1 {
+                    if showsPortfolio && settings.wallets.count > 1 {
                         Menu {
                             Picker("Wallet", selection: shownPage) {
                                 ForEach(settings.walletPages) { page in
@@ -47,7 +48,7 @@ struct IOSPortfolioView: View {
                         navigationBrand
                     }
                 }
-                if isConfigured {
+                if showsPortfolio {
                     ToolbarItem(placement: .topBarLeading) {
                         Button("Settings", systemImage: "gearshape") { showingSettings = true }
                     }
@@ -72,8 +73,8 @@ struct IOSPortfolioView: View {
             .environmentObject(service)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active && isConfigured { service.refresh() }
-            if phase == .background && isConfigured { IOSBackgroundRefresh.schedule() }
+            if phase == .active && (showsPortfolio || settings.infuraKeyReadMessage != nil) { service.refresh() }
+            if phase == .background && showsPortfolio { IOSBackgroundRefresh.schedule() }
         }
     }
 
@@ -87,7 +88,7 @@ struct IOSPortfolioView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .truncationMode(.middle)
-            if isConfigured && settings.wallets.count > 1 {
+            if showsPortfolio && settings.wallets.count > 1 {
                 Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
             }
         }
@@ -137,6 +138,7 @@ struct IOSPortfolioView: View {
             positions: isActive ? service.positions : loaded?.positions ?? [],
             lastError: isActive ? service.lastError : loaded?.lastError,
             lastUpdated: isActive ? service.lastUpdated : loaded?.lastUpdated,
+            keychainError: settings.infuraKeyReadMessage,
             dailyFees: service.dailyFees,
             tracksClaimedFees: settings.trackClaimedFees,
             isLoading: service.isLoading,
@@ -243,6 +245,7 @@ private struct WalletPageContent: View {
     let positions: [Position]
     let lastError: String?
     let lastUpdated: Date?
+    var keychainError: String? = nil
     let dailyFees: DailyFees
     let tracksClaimedFees: Bool
     let isLoading: Bool
@@ -263,10 +266,10 @@ private struct WalletPageContent: View {
                         .zIndex(1)
                     updatedLabel
                         .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
+                } else if keychainError == nil || lastUpdated != nil || !positions.isEmpty {
                     summary
                 }
-                if let error = lastError {
+                if let error = keychainError ?? lastError {
                     Label(error, systemImage: "exclamationmark.triangle")
                         .font(.footnote)
                         .foregroundStyle(palette.outOfRange.tint)
@@ -276,11 +279,13 @@ private struct WalletPageContent: View {
                     ProgressView("Loading positions…")
                         .frame(maxWidth: .infinity, minHeight: 140)
                 } else if positions.isEmpty {
-                    ContentUnavailableView(
-                        "No positions yet",
-                        systemImage: "chart.bar.xaxis",
-                        description: Text("Pull down or tap Refresh to check again.")
-                    )
+                    if keychainError == nil || lastUpdated != nil {
+                        ContentUnavailableView(
+                            "No positions yet",
+                            systemImage: "chart.bar.xaxis",
+                            description: Text("Pull down or tap Refresh to check again.")
+                        )
+                    }
                 } else if let overview {
                     WalletGroupList(
                         overview: overview,

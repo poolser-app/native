@@ -305,11 +305,18 @@ public final class UniswapService: ObservableObject {
         // success) clears it, while a superseded load leaves it to the newer one.
         defer { if isCurrentGeneration(generation) { isLoading = false } }
 
+        guard isCurrentGeneration(generation), !Task.isCancelled else { return }
+        let settings = AppSettings.shared
+        settings.retryInfuraKeyRead()
         let wallets = Self.walletsToLoad()
-        let key = AppSettings.shared.infuraAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        let chains = AppSettings.shared.enabledChains()
+        let key = settings.infuraAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        let chains = settings.enabledChains()
+        if let status = settings.infuraKeyReadError {
+            lastError = settings.infuraKeyReadMessage
+            LogStore.shared.log("Could not read the Infura API key from the Keychain (status \(status))", level: .error)
+            return
+        }
         guard !wallets.isEmpty, !key.isEmpty, !chains.isEmpty else {
-            guard isCurrentGeneration(generation) else { return }
             portfolios = [:]
             positions = []
             titleText = "– 👀"
@@ -323,7 +330,6 @@ public final class UniswapService: ObservableObject {
             return
         }
 
-        guard isCurrentGeneration(generation), !Task.isCancelled else { return }
         isLoading = true
         lastError = nil
         LogStore.shared.log("refresh started", level: .info)

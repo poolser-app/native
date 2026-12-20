@@ -85,15 +85,38 @@ public final class AppSettings: ObservableObject {
     @Published public var menuBarSource: MenuBarSource {
         didSet { PoolserDefaults.store.set(menuBarSource.rawValue, forKey: "menuBarSource") }
     }
-    /// Persisted in the Keychain. Read once at launch and kept here, so request paths never
-    /// touch the Keychain.
-    @Published public var infuraAPIKey: String {
-        didSet {
-            guard infuraAPIKey != oldValue else { return }
-            if !secrets.set(infuraAPIKey, forAccount: Self.infuraKeyAccount) {
+    @Published private var infuraCredential: SecretRead
+
+    /// Once read, keep the key in memory so individual requests never touch the Keychain.
+    public var infuraAPIKey: String {
+        get {
+            if case .value(let key) = infuraCredential { return key }
+            return ""
+        }
+        set {
+            let credential: SecretRead = newValue.isEmpty ? .missing : .value(newValue)
+            guard credential != infuraCredential else { return }
+            infuraCredential = credential
+            if !secrets.set(newValue, forAccount: Self.infuraKeyAccount) {
                 LogStore.shared.log("Could not save the Infura API key to the Keychain", level: .error)
             }
         }
+    }
+
+    public var infuraKeyReadMessage: String? {
+        guard infuraKeyReadError != nil else { return nil }
+        return "Could not read the Infura API key from the Keychain. Try refreshing after unlocking your device."
+    }
+
+    var infuraKeyReadError: Int32? {
+        if case .unavailable(let status) = infuraCredential { return status }
+        return nil
+    }
+
+    func retryInfuraKeyRead() {
+        guard infuraKeyReadError != nil else { return }
+        let credential = Self.loadInfuraAPIKey(defaults: PoolserDefaults.store, secrets: secrets)
+        if credential != infuraCredential { infuraCredential = credential }
     }
     @Published public var enabledChainIDs: Set<String> {
         didSet {
@@ -198,7 +221,7 @@ public final class AppSettings: ObservableObject {
         showsAllWallets = ud.bool(forKey: "showsAllWallets")
         menuBarSource = MenuBarSource(rawValue: ud.string(forKey: "menuBarSource"))
         hiddenPositions = HiddenPositionStore.load(wallet: activeWallet, from: ud)
-        infuraAPIKey = Self.loadInfuraAPIKey(defaults: ud, secrets: secrets)
+        infuraCredential = Self.loadInfuraAPIKey(defaults: ud, secrets: secrets)
         let enabledRaw = ud.string(forKey: "enabledChainIDs") ?? Defaults.enabledChainIDs.joined(separator: ",")
         let enabled = Set(enabledRaw.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
             .intersection(Set(SupportedChain.all.map(\.id)))
@@ -331,20 +354,27 @@ public final class AppSettings: ObservableObject {
     /// Returns the stored Infura key, moving one left in UserDefaults by older builds
     /// (`infuraAPIKey`, or the key inside a legacy `rpcURL`) into `secrets`. The UserDefaults
     /// copies are removed only once the key is safely in `secrets`, so a failed write loses nothing.
-    nonisolated static func loadInfuraAPIKey(defaults: UserDefaults, secrets: SecretStore) -> String {
+    nonisolated static func loadInfuraAPIKey(defaults: UserDefaults, secrets: SecretStore) -> SecretRead {
         let legacyKeys = ["infuraAPIKey", "rpcURL"]
-        var key = secrets.string(forAccount: infuraKeyAccount) ?? ""
-        guard legacyKeys.contains(where: { defaults.object(forKey: $0) != nil }) else { return key }
+        let credential = secrets.read(forAccount: infuraKeyAccount)
+        // A locked Keychain can still contain the current key. Leave any legacy copy alone
+        // until we can tell whether it needs to be migrated.
+        if case .unavailable = credential { return credential }
+        guard legacyKeys.contains(where: { defaults.object(forKey: $0) != nil }) else { return credential }
 
-        if key.isEmpty {
-            key = defaults.string(forKey: "infuraAPIKey") ?? ""
-            if key.isEmpty, let oldRPC = defaults.string(forKey: "rpcURL") {
-                key = extractInfuraKey(from: oldRPC) ?? ""
-            }
-            if !key.isEmpty, !secrets.set(key, forAccount: infuraKeyAccount) { return key }
+        if case .value(let key) = credential, !key.isEmpty {
+            legacyKeys.forEach(defaults.removeObject(forKey:))
+            return credential
         }
-        legacyKeys.forEach(defaults.removeObject(forKey:))
-        return key
+
+        var key = defaults.string(forKey: "infuraAPIKey") ?? ""
+        if key.isEmpty, let oldRPC = defaults.string(forKey: "rpcURL") {
+            key = extractInfuraKey(from: oldRPC) ?? ""
+        }
+        if key.isEmpty || secrets.set(key, forAccount: infuraKeyAccount) {
+            legacyKeys.forEach(defaults.removeObject(forKey:))
+        }
+        return key.isEmpty ? .missing : .value(key)
     }
 
     private nonisolated static func extractInfuraKey(from rpcURL: String) -> String? {

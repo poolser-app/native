@@ -1,17 +1,20 @@
 import Foundation
+import Security
 import Testing
 @testable import PoolserKit
 
 private final class InMemorySecretStore: SecretStore {
     var items: [String: String] = [:]
     var failWrites = false
+    var readError: OSStatus?
 
     init(_ items: [String: String] = [:]) {
         self.items = items
     }
 
-    func string(forAccount account: String) -> String? {
-        items[account]
+    func read(forAccount account: String) -> SecretRead {
+        if let readError { return .unavailable(readError) }
+        return items[account].map(SecretRead.value) ?? .missing
     }
 
     func set(_ value: String, forAccount account: String) -> Bool {
@@ -41,7 +44,7 @@ private let key = "test-infura-key"
         defaults.set(key, forKey: "infuraAPIKey")
         let store = InMemorySecretStore()
 
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == key)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .value(key))
         #expect(store.items[account] == key)
         #expect(defaults.object(forKey: "infuraAPIKey") == nil)
     }
@@ -50,7 +53,7 @@ private let key = "test-infura-key"
         defaults.set("https://mainnet.infura.io/v3/\(key)", forKey: "rpcURL")
         let store = InMemorySecretStore()
 
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == key)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .value(key))
         #expect(store.items[account] == key)
         #expect(defaults.object(forKey: "rpcURL") == nil)
     }
@@ -60,7 +63,7 @@ private let key = "test-infura-key"
         defaults.set("https://mainnet.infura.io/v3/older", forKey: "rpcURL")
         let store = InMemorySecretStore()
 
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == key)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .value(key))
         #expect(defaults.object(forKey: "infuraAPIKey") == nil)
         #expect(defaults.object(forKey: "rpcURL") == nil)
     }
@@ -69,7 +72,7 @@ private let key = "test-infura-key"
         defaults.set("stale", forKey: "infuraAPIKey")
         let store = InMemorySecretStore([account: key])
 
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == key)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .value(key))
         #expect(store.items[account] == key)
         #expect(defaults.object(forKey: "infuraAPIKey") == nil)
     }
@@ -79,7 +82,7 @@ private let key = "test-infura-key"
         defaults.set("https://example.com/rpc", forKey: "rpcURL")
         let store = InMemorySecretStore()
 
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == "")
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .missing)
         #expect(store.items.isEmpty)
         #expect(defaults.object(forKey: "infuraAPIKey") == nil)
         #expect(defaults.object(forKey: "rpcURL") == nil)
@@ -90,19 +93,33 @@ private let key = "test-infura-key"
         let store = InMemorySecretStore()
         store.failWrites = true
 
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == key)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .value(key))
         #expect(defaults.string(forKey: "infuraAPIKey") == key)
 
         // The next launch retries and finishes the move.
         store.failWrites = false
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == key)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .value(key))
         #expect(store.items[account] == key)
         #expect(defaults.object(forKey: "infuraAPIKey") == nil)
     }
 
+    @Test func lockedKeychainKeepsLegacyCopyAndRecoversTheSavedKeyOnRetry() {
+        defaults.set("stale", forKey: "infuraAPIKey")
+        let store = InMemorySecretStore([account: key])
+        store.readError = errSecInteractionNotAllowed
+
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .unavailable(errSecInteractionNotAllowed))
+        #expect(store.items[account] == key)
+        #expect(defaults.string(forKey: "infuraAPIKey") == "stale")
+
+        store.readError = nil
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: store) == .value(key))
+        #expect(defaults.object(forKey: "infuraAPIKey") == nil)
+    }
+
     @Test func freshInstallReadsOnlyFromStore() {
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: InMemorySecretStore()) == "")
-        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: InMemorySecretStore([account: key])) == key)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: InMemorySecretStore()) == .missing)
+        #expect(AppSettings.loadInfuraAPIKey(defaults: defaults, secrets: InMemorySecretStore([account: key])) == .value(key))
     }
 }
 
@@ -111,13 +128,13 @@ private let key = "test-infura-key"
         let store = KeychainStore(service: "PoolserTests.\(UUID().uuidString)")
         defer { store.set("", forAccount: account) }
 
-        #expect(store.string(forAccount: account) == nil)
+        #expect(store.read(forAccount: account) == .missing)
         #expect(store.set(key, forAccount: account))
-        #expect(store.string(forAccount: account) == key)
+        #expect(store.read(forAccount: account) == .value(key))
         #expect(store.set("replaced", forAccount: account))
-        #expect(store.string(forAccount: account) == "replaced")
+        #expect(store.read(forAccount: account) == .value("replaced"))
         #expect(store.set("", forAccount: account))
-        #expect(store.string(forAccount: account) == nil)
+        #expect(store.read(forAccount: account) == .missing)
         // Deleting an item that is already gone is not an error.
         #expect(store.set("", forAccount: account))
     }

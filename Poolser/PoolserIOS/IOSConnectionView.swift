@@ -2,6 +2,8 @@ import SwiftUI
 import PoolserKit
 
 struct IOSConnectionView: View {
+    private enum Destination: Hashable { case logs }
+
     @EnvironmentObject private var service: UniswapService
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var settings = AppSettings.shared
@@ -69,6 +71,12 @@ struct IOSConnectionView: View {
                 Text("Your key stays in this device's Keychain. Positions are read directly from chain RPC.")
             }
 
+            Section("Diagnostics") {
+                NavigationLink(value: Destination.logs) {
+                    Label("Logs", systemImage: "list.bullet.rectangle")
+                }
+            }
+
             Section("Networks") {
                 ForEach(SupportedChain.all) { chain in
                     Toggle(chain.displayName, isOn: Binding(
@@ -100,6 +108,9 @@ struct IOSConnectionView: View {
                     }
                 }
             }
+        }
+        .navigationDestination(for: Destination.self) { _ in
+            IOSLogsView()
         }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {

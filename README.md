@@ -61,7 +61,7 @@ All networks go through Infura endpoints derived from one API key. Networks your
 - **Range change notifications:** a macOS notification when a position moves in or out of range (*Settings → Range Change Notifications*, off by default)
 - **Flash on value change:** the menu bar title blinks with 🔼 or 🔽 when unclaimed fees change after a refresh
 - **Launch at Login**
-- **Logs:** every RPC request, response, retry and error, from the popover footer
+- **Logs:** recent RPC activity, retries and errors, from the popover footer on Mac or Settings → Diagnostics → Logs on iPhone and iPad
 
 ### Under the hood
 

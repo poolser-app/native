@@ -37,4 +37,4 @@ Your saved wallet addresses and names, active address, app settings, daily fee h
 
 ## Contact
 
-For questions, open an issue at [github.com/poolser-app/native](https://github.com/poolser-app/native).
+For questions about the native apps, visit [Poolser Support](https://poolser.app/support/). The [public privacy policy](https://poolser.app/privacy/) also covers the website and browser app.

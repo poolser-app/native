@@ -118,7 +118,16 @@ To recreate the required iPhone captures, use the iPhone 18 Pro simulator. Launc
 
 ## Store setup and review
 
-- Retain the existing Mac category, price, availability, age rating, copyright, content rights and support/marketing/privacy URLs pending confirmation in App Store Connect. Add the iOS platform to the existing Poolser record after checking the bundle ID, then confirm iOS-specific listing fields there.
+- Use the existing Poolser app record for macOS and iOS. Keep the existing category, price, availability, age rating, copyright and content rights.
+
+| App Store Connect field | URL for macOS and iOS |
+| --- | --- |
+| Marketing URL | [https://poolser.app/](https://poolser.app/) |
+| Support URL | [https://poolser.app/support/](https://poolser.app/support/) |
+| Privacy Policy URL | [https://poolser.app/privacy/](https://poolser.app/privacy/) |
+
+Set Marketing and Support in each platform version and Privacy Policy in App Privacy. Verify the public listing for both platforms after release. The support page routes native reports to the native repository and the public policy covers native apps, the website and the browser app.
+
 - Check App Privacy answers for both platforms against `PRIVACY.md`, particularly transmission of public wallet addresses to Infura and local widget snapshots. Confirm required-reason API declarations and export compliance for each archive. The apps declare non-exempt encryption as `NO`; confirm the answer in App Store Connect.
 - Mac review: provide an approved test Infura key and a public address with representative positions in the private App Review field. In Settings save the key and address, then open the menu. Show All Wallets by adding a second address. Widgets read the app's latest snapshot. Collection opens a browser wallet handoff; a configured browser wallet is needed only to test signing. No real transaction is required to inspect monitoring.
 - iOS review: provide the same approved read-only setup in the private field. Launch, add an address and Infura key, save, then swipe between wallets and pull to refresh. Add a widget after the app has loaded a snapshot. Collection is unavailable on iOS. Never place credentials in this file or public screenshots.

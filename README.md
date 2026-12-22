@@ -8,6 +8,8 @@ Poolser shows your total value and unclaimed fees at a glance and flags ranges t
 
 [Download Poolser for Mac, iPhone and iPad on the App Store](https://apps.apple.com/app/poolser/id6762252798).
 
+[Product website](https://poolser.app/) · [Support](https://poolser.app/support/) · [Privacy](https://poolser.app/privacy/)
+
 On iPhone and iPad, monitor your portfolio in the app and with Home Screen widgets. Fee collection is available on Mac.
 
 <img src="docs/screenshots/appstore/1-menu-bar.jpg" width="720" alt="Poolser in the macOS menu bar with its positions open">
@@ -234,7 +236,7 @@ Poolser communicates only with:
 - [GeckoTerminal](https://geckoterminal.com) (pool volume, TVL and yield)
 - A temporary server on `127.0.0.1` and your own browser, only while you collect fees
 
-No analytics and no tracking. Details are in [PRIVACY.md](PRIVACY.md).
+No analytics and no tracking. See the [public privacy policy](https://poolser.app/privacy/) and [native data handling details](PRIVACY.md).
 
 ## License
 

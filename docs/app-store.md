@@ -1,4 +1,10 @@
-# App Store listing for Poolser 1.4
+# Poolser App Store listing
+
+## Poolser 1.4.1 update
+
+Use the [1.4.1 release notes](releases/1.4.1.md) for each platform's What's New field and the [Store setup and review](#store-setup-and-review) links for the version metadata.
+
+## Poolser 1.4 listing copy
 
 English copy for the Mac update and first iPhone/iPad release. Add iOS to the existing Mac app record for a single Poolser listing and universal purchase. The app name and subtitle are shared across platforms in that record; platform version descriptions, promotional text and keywords differ. Both app targets use the same bundle ID; the widgets keep platform-specific IDs and App Groups. Do not create a separate iOS app record.
 

@@ -10,6 +10,8 @@ Poolser shows your total value and unclaimed fees at a glance and flags ranges t
 
 [Product website](https://poolser.app/) · [Support](https://poolser.app/support/) · [Privacy](https://poolser.app/privacy/)
 
+[Changes in 1.4.1](docs/releases/1.4.1.md)
+
 On iPhone and iPad, monitor your portfolio in the app and with Home Screen widgets. Fee collection is available on Mac.
 
 <img src="docs/screenshots/appstore/1-menu-bar.jpg" width="720" alt="Poolser in the macOS menu bar with its positions open">

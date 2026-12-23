@@ -456,8 +456,8 @@
 		53FAE0F22F8ECAC800C82982 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 5;
-				MARKETING_VERSION = 1.4;
+				CURRENT_PROJECT_VERSION = 6;
+				MARKETING_VERSION = 1.4.1;
 				POOLSER_APP_GROUP = "$(DEVELOPMENT_TEAM).poolser";
 				POOLSER_IOS_APP_GROUP = "group.$(DEVELOPMENT_TEAM).poolser-ios";
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -524,8 +524,8 @@
 		53FAE0F32F8ECAC800C82982 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CURRENT_PROJECT_VERSION = 5;
-				MARKETING_VERSION = 1.4;
+				CURRENT_PROJECT_VERSION = 6;
+				MARKETING_VERSION = 1.4.1;
 				POOLSER_APP_GROUP = "$(DEVELOPMENT_TEAM).poolser";
 				POOLSER_IOS_APP_GROUP = "group.$(DEVELOPMENT_TEAM).poolser-ios";
 				ALWAYS_SEARCH_USER_PATHS = NO;

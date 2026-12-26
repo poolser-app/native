@@ -6,7 +6,7 @@ Use the [1.4.1 release notes](releases/1.4.1.md) for each platform's What's New 
 
 ## Poolser 1.4 listing copy
 
-English copy for the Mac update and first iPhone/iPad release. Add iOS to the existing Mac app record for a single Poolser listing and universal purchase. The app name and subtitle are shared across platforms in that record; platform version descriptions, promotional text and keywords differ. Both app targets use the same bundle ID; the widgets keep platform-specific IDs and App Groups. Do not create a separate iOS app record.
+English copy for Mac, iPhone and iPad. Both platforms share one Poolser app record and universal purchase. The app name and subtitle are shared across platforms in that record; platform version descriptions, promotional text and keywords differ. Both app targets use the same bundle ID; the widgets keep platform-specific IDs and App Groups. Do not create a separate iOS app record.
 
 ## Shared name (30)
 
@@ -100,7 +100,7 @@ Requires iOS or iPadOS 17 or later, an Infura API key and a wallet address with 
 Poolser is independent and is not affiliated with Uniswap Labs.
 ```
 
-The iPhone/iPad listing is for a first release. Do not invent What's New history for it.
+Version 1.4 was the first iPhone/iPad release and has no What's New text. Later versions take it from the iPhone and iPad section of their release notes.
 
 ## Screenshots
 

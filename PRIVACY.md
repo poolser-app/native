@@ -2,7 +2,7 @@
 
 **Poolser** monitors Uniswap v3 and v4 liquidity positions on Mac, iPhone and iPad. Fee collection is available on Mac only.
 
-_Last updated: November 3, 2026_
+_Last updated: December 26, 2026_
 
 ## Data Collection
 
@@ -13,8 +13,8 @@ Poolser's developer does not receive your wallet addresses, API key or portfolio
 Poolser communicates only with the following external services to function:
 
 - **Infura** (`infura.io`) — RPC requests to read on-chain data using your API key. Your wallet address is included in these requests as part of normal blockchain queries.
-- **CoinGecko** (`api.coingecko.com`, `assets.coingecko.com`) — token USD prices and chain icon images.
-- **DefiLlama** (`coins.llama.fi`, `token-icons.llamao.fi`) — token USD prices as a fallback, and token logo images (looked up by chain and token contract address).
+- **CoinGecko** (`api.coingecko.com`, `coin-images.coingecko.com`) — token USD prices and chain icon images.
+- **DefiLlama** (`coins.llama.fi`, `token-icons.llamao.fi`, `icons.llamao.fi`) — token USD prices as a fallback, token logo images (looked up by chain and token contract address), and a chain icon CoinGecko does not provide.
 - **GeckoTerminal** (`api.geckoterminal.com`) — pool volume, TVL, and yield data.
 
 The iPhone and iPad app only reads portfolio data. No data is submitted to or stored by Poolser's developers.

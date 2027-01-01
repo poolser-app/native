@@ -104,7 +104,7 @@ The debug build writes the images and quits. Captions live in `Sources/Poolser/G
 ## Requirements
 
 - macOS 14 (Sonoma) or later for Mac; iOS or iPadOS 17 or later for mobile
-- An [Infura](https://infura.io) API key
+- An [Infura](https://infura.io) API key. The free plan works: [how to get a key](docs/infura-key.md)
 - One or more wallet addresses that hold Uniswap v3 or v4 positions
 
 ## Building
@@ -161,7 +161,7 @@ Open **Settings** (gear icon in the popup, or `⌘,`) and configure:
 | Field | Description |
 |---|---|
 | Wallets | Save Ethereum addresses (`0x…`), each with an optional name, and choose the active wallet |
-| Infura API Key | The API key only (no full URL needed) |
+| Infura API Key | The API key only, no full URL needed ([how to get one](docs/infura-key.md)) |
 | Enabled Networks | Toggle supported Infura networks on/off |
 | Refresh Interval | Auto-refresh period |
 | RPC Credit Budget | Local pacing budget for RPC calls |

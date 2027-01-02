@@ -127,11 +127,14 @@ public final class UniswapService: ObservableObject {
     private var refreshIntervalCancellable: AnyCancellable?
     private var visibilityCancellable: AnyCancellable?
     private var otherWalletVisibilityCancellable: AnyCancellable?
+    /// Nil when no load is running.
     private var activeLoadTask: Task<Void, Never>?
+    private var loadStartedAt = Date.distantPast
     private var bootstrapFollowUpTask: Task<Void, Never>?
     /// Chains still bootstrapping, by wallet address.
     private var bootstrapChainIDsByWallet: [String: [String]] = [:]
     private var feeHistoryTask: Task<Void, Never>?
+    /// Nil when no daily fee load is running.
     private var dailyFeeTask: Task<Void, Never>?
     private var bootstrapCountdownTimer: Timer?
     private var bootstrapFollowUpDeadlineByChainID: [String: Date] = [:]
@@ -187,6 +190,20 @@ public final class UniswapService: ObservableObject {
     public func refreshAndWait() async {
         startLoad()
         await activeLoadTask?.value
+    }
+
+    /// Loads every wallet for a widget's refresh button and returns once the snapshots hold the
+    /// new positions and daily fees, or at `timeout`: the system stops an intent after about
+    /// 30 seconds, and the widget then shows whatever has loaded by that point.
+    public func refreshForWidget(timeout: TimeInterval = 25) async {
+        let now = Date()
+        // A launch for the tap has just started loading, and repeated taps must not start over.
+        // An older load was probably suspended along with the app, so replace it.
+        if activeLoadTask == nil || now.timeIntervalSince(loadStartedAt) > timeout { startLoad() }
+        let deadline = now.addingTimeInterval(timeout)
+        while activeLoadTask != nil || dailyFeeTask != nil, Date() < deadline, !Task.isCancelled {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
     }
 
     public func cancelRefresh() { activeLoadTask?.cancel() }
@@ -287,12 +304,16 @@ public final class UniswapService: ObservableObject {
         bootstrapFollowUpTask?.cancel()
         feeHistoryTask?.cancel()
         dailyFeeTask?.cancel()
+        dailyFeeTask = nil
         bootstrapFollowUpDeadlineByChainID = [:]
         stopBootstrapCountdownTimer()
         loadGeneration &+= 1
         let generation = loadGeneration
+        loadStartedAt = Date()
         activeLoadTask = Task { [weak self] in
             await self?.load(generation: generation)
+            guard let self, isCurrentGeneration(generation) else { return }
+            activeLoadTask = nil
         }
     }
 
@@ -663,9 +684,11 @@ public final class UniswapService: ObservableObject {
 
     private func startDailyFeeLoad(v3Positions: [Position], generation: UInt64) {
         dailyFeeTask?.cancel()
+        dailyFeeTask = nil
         guard !v3Positions.isEmpty else { return }
         dailyFeeTask = Task { [weak self] in
             guard let self else { return }
+            defer { if isCurrentGeneration(generation) { dailyFeeTask = nil } }
             for (chainID, chainPositions) in Dictionary(grouping: v3Positions, by: \.chainID) {
                 guard !Task.isCancelled, isCurrentGeneration(generation) else { return }
                 guard let chain = SupportedChain.byID(chainID),

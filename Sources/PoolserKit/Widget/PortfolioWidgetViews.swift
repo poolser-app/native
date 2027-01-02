@@ -51,8 +51,14 @@ public struct PortfolioWidgetView: View {
                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                                     .padding(.top, 24)
                             } else {
-                                PositionList(snapshot: snapshot, palette: palette)
-                                    .padding(.top, 24)
+                                // Rows that do not fit would push the whole layout past the edges.
+                                ViewThatFits(in: .vertical) {
+                                    PositionList(snapshot: snapshot, palette: palette)
+                                    PositionList(snapshot: snapshot, palette: palette, rows: 2)
+                                    PositionList(snapshot: snapshot, palette: palette, rows: 2, showsMore: false)
+                                    PositionList(snapshot: snapshot, palette: palette, rows: 1, showsMore: false)
+                                }
+                                .padding(.top, 24)
                             }
                         }
                         Rectangle().fill(palette.cardLine).frame(height: 0.5)
@@ -172,30 +178,32 @@ private struct Updated: View {
             .foregroundStyle(stale ? palette.nearEdge.tint : palette.secondaryText)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
+            // Dims while a tap on the widget's refresh button is loading.
+            .invalidatableContent()
     }
 }
 
 private struct PositionList: View {
     let snapshot: PortfolioSnapshot
     let palette: GraphitePalette
-
-    private static let rows = 3
+    var rows = 3
+    var showsMore = true
 
     var body: some View {
-        let shown = snapshot.items.prefix(Self.rows)
+        let shown = snapshot.items.prefix(rows)
         VStack(alignment: .leading, spacing: 7) {
             ForEach(shown) { item in
                 PositionRow(item: item, palette: palette)
             }
             let more = snapshot.positionCount - shown.count
-            if more > 0 {
+            if showsMore, more > 0 {
                 Text("+\(more) more")
                     .font(.caption2)
                     .foregroundStyle(palette.secondaryText)
             }
             Spacer(minLength: 0)
             // Room left under one or two positions goes to the week's fees.
-            if shown.count < Self.rows, let daily = snapshot.dailyFeesUSD, daily.count > 1 {
+            if shown.count < rows, let daily = snapshot.dailyFeesUSD, daily.count > 1 {
                 WeekFees(values: daily, palette: palette)
             }
         }

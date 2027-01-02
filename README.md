@@ -172,6 +172,7 @@ Important behavior:
 - Every saved wallet loads on each refresh; swipe left or right in the popover (or press ⌘← / ⌘→) to switch between them, or pick one from the wallet menu in the header
 - With two or more wallets, the first page sums them up: the total value split by wallet (point at a wallet's part of the bar for its numbers), current, claimed and all-time fees, and each wallet's positions grouped under it; **Menu Bar Shows** picks what the menu bar title totals (all wallets, the wallet on screen, or one wallet)
 - Each widget can show all wallets or one: edit the widget and choose a wallet
+- On iPhone and iPad, tap the refresh button on a widget to load new data without opening the app
 - Closing settings with `X`/`Esc` discards unsaved changes
 - Settings are saved in `UserDefaults`; the Infura API key is saved in the macOS Keychain
 - Some Infura networks are gated per project; enable the network in your Infura dashboard first if needed

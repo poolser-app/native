@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import PoolserKit
 
@@ -9,6 +10,7 @@ struct PoolserIOSApp: App {
         let service = UniswapService()
         _service = StateObject(wrappedValue: service)
         IOSBackgroundRefresh.register(service: service)
+        AppDependencyManager.shared.add(dependency: service)
     }
 
     var body: some Scene {

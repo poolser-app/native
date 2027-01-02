@@ -57,6 +57,25 @@ struct UniswapServiceLoadingTests {
         #expect(service.isLoading == false)
     }
 
+    @Test func widgetRefreshReturnsOnceTheLoadIsDone() async {
+        let savedKey = AppSettings.shared.infuraAPIKey
+        AppSettings.shared.infuraAPIKey = ""
+        defer { AppSettings.shared.infuraAPIKey = savedKey }
+
+        // The load started by init has not run yet, as when a tap launches the app.
+        let service = UniswapService()
+        #expect(service.lastError == nil)
+        let start = Date()
+        await service.refreshForWidget(timeout: 20)
+        #expect(service.lastError != nil)
+        #expect(Date().timeIntervalSince(start) < 10)
+
+        // With nothing running, a tap starts a load of its own.
+        service.lastError = nil
+        await service.refreshForWidget(timeout: 20)
+        #expect(service.lastError != nil)
+    }
+
     @Test func offlineRefreshKeepsLastPositionsAndUpdateTimeWithoutRecordingStaleFees() {
         var portfolio = WalletPortfolio()
         let earlier = Date(timeIntervalSince1970: 1_800_000_000)

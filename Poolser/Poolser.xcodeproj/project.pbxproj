@@ -101,6 +101,16 @@
 		53F0A0332FE0C0DE00B5EC27 /* PoolserIOSWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PoolserIOSWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		53F0A0342FE0C0DE00B5EC27 /* Exceptions for "PoolserIOSWidget" folder in "PoolserIOS" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				RefreshPortfolioIntent.swift,
+			);
+			target = 53F0A0032FE0C0DE00B5EC27 /* PoolserIOS */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		53FAE0EB2F8ECAC700C82982 /* Poolser */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -119,6 +129,9 @@
 		};
 		53F0A0222FE0C0DE00B5EC27 /* PoolserIOSWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				53F0A0342FE0C0DE00B5EC27 /* Exceptions for "PoolserIOSWidget" folder in "PoolserIOS" target */,
+			);
 			path = PoolserIOSWidget;
 			sourceTree = "<group>";
 		};

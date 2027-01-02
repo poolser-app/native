@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import WidgetKit
 import PoolserKit
@@ -52,9 +53,28 @@ private struct PortfolioEntryView: View {
                     date: entry.date,
                     contentMargins: contentMargins
                 )
+                // Never larger than the widget, so the button stays in its corner.
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                .overlay(alignment: .topTrailing) {
+                    // Without a snapshot there is no wallet to load yet.
+                    if entry.snapshot != nil { refreshButton }
+                }
                 .containerBackground(GraphitePalette.current(colorScheme).popover, for: .widget)
             }
         }
+    }
+
+    /// The icon lines up with the content margins; the tap target reaches the widget's corner.
+    private var refreshButton: some View {
+        Button(intent: RefreshPortfolioIntent()) {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(GraphitePalette.current(colorScheme).secondaryText)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Refresh")
     }
 }
 
